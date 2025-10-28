@@ -1,0 +1,5 @@
+frontend/node_modules/
+backend/**/__pycache__/
+workspace/results/
+workspace/logs/
+workspace/uploads/

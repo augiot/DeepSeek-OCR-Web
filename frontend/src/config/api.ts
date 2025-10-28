@@ -13,7 +13,7 @@ export const API_CONFIG = {
    * - http://your-server-ip:8002
    * - https://api.your-domain.com
    */
-  BASE_URL: 'http://127.0.0.1:8002',
+  BASE_URL: 'http://10.195.28.38:8002',
 };
 
 export default API_CONFIG;
