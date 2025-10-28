@@ -181,7 +181,69 @@ async def preview_file(path: str):
     else:
         content = file_path.read_text(encoding="utf-8", errors="ignore")
         return JSONResponse({"content": content})
+    
+@app.post("/api/ocr")
+async def ocr_direct(file: UploadFile = File(...), prompt: str = "<image>\nFree OCR."):
+    """
+    同步 OCR 接口：上传图片，直接返回识别结果文本
+    """
+    try:
+        # 1. 保存上传文件
+        file_path, file_type = save_uploaded_file(file)
+        if file_type not in ["image"]:
+            return JSONResponse(
+                status_code=400,
+                content={"status": "error", "message": "仅支持图片文件"}
+            )
 
+        # 2. 生成临时 task_id
+        task_id = str(uuid.uuid4())[:8]
+
+        # 3. 同步执行 OCR（阻塞）
+        result = run_ocr_task(
+            input_path=file_path,
+            task_id=task_id,
+            on_progress=None,  # 不需要进度回调
+            prompt=prompt
+        )
+
+        # 4. 检查结果状态
+        if result.get("status") != "finished":
+            return JSONResponse(
+                status_code=500,
+                content={"status": "error", "message": result.get("message", "OCR 失败")}
+            )
+
+        # 5. 读取 output.txt 内容（假设 OCR 结果保存为 output.txt）
+        result_dir = Path(result["result_dir"])
+        output_file = result_dir / "result.mmd"
+
+        if not output_file.exists():
+            return JSONResponse(
+                status_code=500,
+                content={"status": "error", "message": "OCR 成功但未生成 output.txt"}
+            )
+
+        text_content = output_file.read_text(encoding="utf-8").strip()
+
+        # （可选）清理临时文件（根据需求决定是否保留）
+        # shutil.rmtree(result_dir, ignore_errors=True)
+        # Path(file_path).unlink(missing_ok=True)
+
+        return {
+            "status": "success",
+            "task_id": task_id,
+            "text": text_content,
+            "result_dir": '' # str(result_dir)  # 可选：供调试用
+        }
+
+    except Exception as e:
+        import traceback
+        print("OCR Direct Error:", traceback.format_exc())
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "message": f"内部错误: {str(e)}"}
+        )
 
 app.mount("/results", StaticFiles(directory=str(RESULTS_DIR)), name="results")
 

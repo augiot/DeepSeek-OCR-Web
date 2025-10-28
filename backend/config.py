@@ -10,10 +10,10 @@ PRINT_NUM_VIS_TOKENS = False
 SKIP_REPEAT = True
 
 MODEL_PATH = r'/data/model/DeepSeek-OCR'
-INPUT_PATH = r'/data/H2017871/workspace/Aug/code/DeepSeek-OCR-Web/workspace/uploads/user_upload_20251028_084005_91008875.pdf'
-OUTPUT_PATH = r'/data/H2017871/workspace/Aug/code/DeepSeek-OCR-Web/workspace/results/ocr_task_96f15eb7_20251028_084007_b0d8f5c3'
+INPUT_PATH = r'/data/H2017871/workspace/Aug/code/DeepSeek-OCR-Web/workspace/uploads/user_upload_20251028_165754_b939bfc9.png'
+OUTPUT_PATH = r'/data/H2017871/workspace/Aug/code/DeepSeek-OCR-Web/workspace/results/ocr_task_27cb6c49_20251028_165754_bd6131cd'
 PROMPT = """<image>
-<|grounding|>Convert the document to markdown."""
+Free OCR."""
 
 from transformers import AutoTokenizer
 TOKENIZER = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True)

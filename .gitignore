@@ -3,3 +3,4 @@ backend/**/__pycache__/
 workspace/results/
 workspace/logs/
 workspace/uploads/
+backend.log
